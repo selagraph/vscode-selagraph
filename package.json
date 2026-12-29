@@ -1,0 +1,99 @@
+{
+  "name": "selagraph",
+  "displayName": "Selagraph",
+  "description": "Selagraph language support: syntax highlighting and the selagraph lsp language server",
+  "version": "0.1.0",
+  "publisher": "selagraph",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/selagraph/vscode-selagraph"
+  },
+  "bugs": {
+    "url": "https://github.com/selagraph/vscode-selagraph/issues"
+  },
+  "engines": {
+    "vscode": "^1.85.0"
+  },
+  "categories": [
+    "Programming Languages",
+    "Linters",
+    "Formatters"
+  ],
+  "keywords": [
+    "selagraph",
+    "language-server",
+    "lsp",
+    "tree-sitter"
+  ],
+  "activationEvents": [
+    "onLanguage:selagraph"
+  ],
+  "main": "./out/extension.js",
+  "contributes": {
+    "languages": [
+      {
+        "id": "selagraph",
+        "aliases": [
+          "Selagraph",
+          "selagraph"
+        ],
+        "extensions": [
+          ".sel"
+        ],
+        "configuration": "./language-configuration.json"
+      }
+    ],
+    "grammars": [
+      {
+        "language": "selagraph",
+        "scopeName": "source.selagraph",
+        "path": "./syntaxes/selagraph.tmLanguage.json"
+      }
+    ],
+    "configuration": {
+      "title": "Selagraph",
+      "properties": {
+        "selagraph.enginePath": {
+          "type": "string",
+          "default": "selagraph",
+          "scope": "machine-overridable",
+          "description": "Path to the selagraph engine executable used to start `selagraph lsp`."
+        },
+        "selagraph.trace.server": {
+          "type": "string",
+          "enum": [
+            "off",
+            "messages",
+            "verbose"
+          ],
+          "default": "off",
+          "scope": "window",
+          "description": "Traces the communication between VS Code and the Selagraph language server."
+        }
+      }
+    },
+    "commands": [
+      {
+        "command": "selagraph.restartServer",
+        "title": "Selagraph: Restart Language Server"
+      }
+    ]
+  },
+  "scripts": {
+    "vscode:prepublish": "npm run compile",
+    "compile": "tsc -p ./",
+    "watch": "tsc -watch -p ./",
+    "test": "npm run compile && node --test tests/*.test.mjs",
+    "package": "vsce package"
+  },
+  "dependencies": {
+    "vscode-languageclient": "^9.0.1"
+  },
+  "devDependencies": {
+    "@types/node": "^20.11.0",
+    "@types/vscode": "^1.85.0",
+    "@vscode/vsce": "^3.0.0",
+    "typescript": "^5.4.0"
+  }
+}
