@@ -20,7 +20,7 @@ It provides:
   `projection`, `fn`, `surface`, `config`, `meta`, `shorthand`, documentation
   comments and annotations).
 - A language client that starts `selagraph lsp` over stdin/stdout and serves
-  the engine's diagnostics, formatting, range formatting, hover, definition,
+  the engine's diagnostics, formatting, hover, definition,
   completion, document symbols, rename and code actions for both documents and
   model files. Go-to-definition on a type opens its declaration in the model
   file (`.selm` or `.lml`) with the model grammar.
@@ -99,7 +99,8 @@ advertises and implements:
   through LSP `textDocument/publishDiagnostics`; messages follow
   `selagraph.locale` (or the document's own `locale`);
 - `textDocument/formatting` and `textDocument/rangeFormatting` — the engine's
-  canonical form;
+  canonical form (a range-formatting request returns the same whole-document
+  edit);
 - `textDocument/hover` — the type, slot and model that declare the node under
   the cursor;
 - `textDocument/definition` — type values to their class declarations in the
