@@ -1,0 +1,402 @@
+{
+  "Use model from path": {
+    "prefix": "use",
+    "body": [
+      "use ${1:module} from \"models/${1:module}.selm\"",
+      "$0"
+    ],
+    "description": "Import a Selagraph model from a model file"
+  },
+  "Use model by name": {
+    "prefix": "usename",
+    "body": [
+      "use ${1:module}",
+      "$0"
+    ],
+    "description": "Import a model the engine knows by name"
+  },
+  "Include document": {
+    "prefix": "include",
+    "body": [
+      "include \"${1:path.sel}\" as ${2:name}",
+      "$0"
+    ],
+    "description": "Include another Selagraph document under an alias"
+  },
+  "Data block import": {
+    "prefix": "data",
+    "body": [
+      "data ${1:name} from \"${2:data.yaml}\" as ${3:alias}",
+      "$0"
+    ],
+    "description": "Bind a data block from a schema file"
+  },
+  "Typed section": {
+    "prefix": "type",
+    "body": [
+      "~~ ${1:Title}",
+      "type: ${2:module.class}",
+      "id: ${3:slug}",
+      "",
+      "$0"
+    ],
+    "description": "Section heading typed by a model class"
+  },
+  "Typed block": {
+    "prefix": "block",
+    "body": [
+      "{",
+      "type: ${1:module.class}",
+      "id: ${2:slug}",
+      "",
+      "${3:Content}",
+      "}",
+      "$0"
+    ],
+    "description": "Brace-delimited typed block"
+  },
+  "Typed inline construct": {
+    "prefix": "inline",
+    "body": [
+      "{ type: ${1:inline.type} | ${2:text} }",
+      "$0"
+    ],
+    "description": "Inline typed construct"
+  },
+  "Interpolation": {
+    "prefix": "expr",
+    "body": [
+      "{ ${1:expression} }",
+      "$0"
+    ],
+    "description": "Interpolation of an expression"
+  },
+  "Template declaration": {
+    "prefix": "template",
+    "body": [
+      "template ${1:name}(${2:arg}: ${3:module.type}) -> ${4:module.type} {",
+      "  ${5:slot}: ${2:arg}.${6:property}",
+      "}",
+      "$0"
+    ],
+    "description": "Declare a typed template constructor"
+  },
+  "View declaration": {
+    "prefix": "view",
+    "body": [
+      "view ${1:module.type} {",
+      "  show: ${2:template}",
+      "}",
+      "$0"
+    ],
+    "description": "Bind a type to its default projection"
+  },
+  "For loop": {
+    "prefix": "for",
+    "body": [
+      "for ${1:item} in ${2:sections}[? type ~= \"${3:*.clause}\"] {",
+      "  ${4:body}",
+      "}",
+      "$0"
+    ],
+    "description": "Iterate over nodes selected by a predicate"
+  },
+  "For loop with limit": {
+    "prefix": "forlimit",
+    "body": [
+      "for ${1:item} in ${2:sections} limit: ${3:3} {",
+      "  ${4:body}",
+      "}",
+      "$0"
+    ],
+    "description": "Iterate over a limited number of nodes"
+  },
+  "Repeat loop": {
+    "prefix": "repeat",
+    "body": [
+      "repeat ${1:3} as ${2:i} {",
+      "  ${3:body}",
+      "}",
+      "$0"
+    ],
+    "description": "Repeat a block a number of times"
+  },
+  "If block": {
+    "prefix": "if",
+    "body": [
+      "if ${1:count(sections) > 0} {",
+      "  ${2:body}",
+      "}",
+      "$0"
+    ],
+    "description": "Conditionally evaluate a block"
+  },
+  "Let binding": {
+    "prefix": "let",
+    "body": [
+      "let ${1:name} = ${2:expression}",
+      "$0"
+    ],
+    "description": "Bind an expression to a name"
+  },
+  "Assertion": {
+    "prefix": "assert",
+    "body": [
+      "assert ${1:count(sections)} ${2:>=} ${3:1}",
+      "$0"
+    ],
+    "description": "Assert a document invariant"
+  },
+  "Security classification scope": {
+    "prefix": "security",
+    "body": [
+      "security {",
+      "  classification: ${1|public,internal,confidential,secret|}",
+      "  levels: [${2:public, internal, confidential, secret}]",
+      "}",
+      "$0"
+    ],
+    "description": "Declare the document security classification and levels"
+  },
+  "Security classification field": {
+    "prefix": "classification",
+    "body": [
+      "classification: ${1|public,internal,confidential,secret|}",
+      "$0"
+    ],
+    "description": "Classify a node"
+  },
+  "Security protected block": {
+    "prefix": "protected",
+    "body": [
+      "{",
+      "type: ${1:clause}",
+      "classification: ${2|public,internal,confidential,secret|}",
+      "security.protected {",
+      "  recipients: [${3:alice}]",
+      "  algorithm: ${4:aes-256-gcm}",
+      "}",
+      "",
+      "${5:Content}",
+      "}",
+      "$0"
+    ],
+    "description": "Typed block protected for named recipients"
+  },
+  "Localized title map": {
+    "prefix": "title",
+    "body": [
+      "title: {",
+      "  en: \"${1:Title}\"",
+      "  fr: \"${2:Titre}\"",
+      "}",
+      "$0"
+    ],
+    "description": "Localized title as a map of locale tags"
+  },
+  "Model file": {
+    "prefix": "model",
+    "body": [
+      "lml \"1.0\"",
+      "",
+      "namespace ${1:name} {",
+      "  prefix ${1:name}",
+      "  uri \"${2:https://example.org/ns/name#}\"",
+      "}",
+      "",
+      "models ${3:Name} {",
+      "  class ${4:Sample} {",
+      "    attribute ${5:name}, ${6:String}",
+      "  }",
+      "}",
+      "$0"
+    ],
+    "description": "Selagraph model file scaffold"
+  },
+  "Namespace declaration": {
+    "prefix": "namespace",
+    "body": [
+      "namespace ${1:name} {",
+      "  prefix ${2:prefix}",
+      "  uri \"${3:https://example.org/ns/name#}\"",
+      "}",
+      "$0"
+    ],
+    "description": "Declare the namespace of a model"
+  },
+  "Class declaration": {
+    "prefix": "class",
+    "body": [
+      "class ${1:Name}${2: < Parent} {",
+      "  attribute ${3:slot}, ${4:String}",
+      "}",
+      "$0"
+    ],
+    "description": "Declare a model class"
+  },
+  "Attribute declaration": {
+    "prefix": "attribute",
+    "body": [
+      "attribute ${1:name}, ${2:String}",
+      "$0"
+    ],
+    "description": "Declare a slot of a class"
+  },
+  "Cardinality constraint": {
+    "prefix": "cardinality",
+    "body": [
+      "{ cardinality ${1:1} }",
+      "$0"
+    ],
+    "description": "Constrain the cardinality of a slot"
+  },
+  "Enum declaration": {
+    "prefix": "enum",
+    "body": [
+      "enum ${1:Name} {",
+      "  value ${2:first}",
+      "  value ${3:second}",
+      "}",
+      "$0"
+    ],
+    "description": "Declare an enum of allowed values"
+  },
+  "Mapping declaration": {
+    "prefix": "mapping",
+    "body": [
+      "mapping ${1:key_value} {",
+      "  map ${2:wireName} to: ${3:slot}",
+      "}",
+      "$0"
+    ],
+    "description": "Declare a wire mapping of a class"
+  },
+  "Profile block": {
+    "prefix": "profile",
+    "body": [
+      "profile ${1:name} {",
+      "  class ${2:Class} {",
+      "    role: ${3|section,block,inline,list,table,row,cell|}",
+      "    content: {",
+      "      requires: [${4:title}]",
+      "      allows: [${5:clause, note, table}]",
+      "      title: region(${6:name.title})",
+      "    }",
+      "  }",
+      "",
+      "  projection ${7:html} { target: \"${7:html}\" }",
+      "}",
+      "$0"
+    ],
+    "description": "Declare a document profile with a class content model and projection"
+  },
+  "Profile class content model": {
+    "prefix": "content",
+    "body": [
+      "class ${1:Class} {",
+      "  role: ${2|section,block,inline,list,table,row,cell|}",
+      "  content: {",
+      "    requires: [${3:title}]",
+      "    allows: [${4:clause, note, table}]",
+      "    title: region(${5:name.title})",
+      "  }",
+      "}",
+      "$0"
+    ],
+    "description": "Declare a profile class with its role and content model"
+  },
+  "Region title": {
+    "prefix": "region",
+    "body": [
+      "region ${1:name} {",
+      "  title: {",
+      "    en: \"${2:Title}\"",
+      "    fr: \"${3:Titre}\"",
+      "  }",
+      "}",
+      "$0"
+    ],
+    "description": "Declare a localized title region"
+  },
+  "Projection declaration": {
+    "prefix": "projection",
+    "body": [
+      "projection ${1:html} { target: \"${1:html}\" }",
+      "$0"
+    ],
+    "description": "Declare a projection target in a profile"
+  },
+  "Profile function": {
+    "prefix": "fn",
+    "body": [
+      "fn ${1:name}(${2:m}: ${3:quantity}) -> ${4:quantity} {",
+      "  ${5:expression}",
+      "}",
+      "$0"
+    ],
+    "description": "Declare a pure model function in a profile"
+  },
+  "Surface declaration": {
+    "prefix": "surface",
+    "body": [
+      "surface ${1:asciimath} {",
+      "  parse: ${2}",
+      "  render: ${3}",
+      "}",
+      "$0"
+    ],
+    "description": "Declare a surface in a profile"
+  },
+  "Configuration block": {
+    "prefix": "config",
+    "body": [
+      "config {",
+      "  ${1:section.refsig}: { default: \"${2:Clause}\" }",
+      "}",
+      "$0"
+    ],
+    "description": "Declare configuration options and defaults"
+  },
+  "Metadata block": {
+    "prefix": "meta",
+    "body": [
+      "meta {",
+      "  ${1:language}: ${2:string}",
+      "  ${3:revdate}: ${4:date}",
+      "}",
+      "$0"
+    ],
+    "description": "Declare the metadata vocabulary"
+  },
+  "Shorthand declaration": {
+    "prefix": "shorthand",
+    "body": [
+      "shorthand ${1:strong}: \"${2:**}\"",
+      "$0"
+    ],
+    "description": "Declare a shorthand bound to a type"
+  },
+  "Model documentation comment": {
+    "prefix": "doc",
+    "body": [
+      "/// ${1:Documentation}"
+    ],
+    "description": "Documentation comment for a model declaration"
+  },
+  "Since annotation": {
+    "prefix": "since",
+    "body": [
+      "@since: \"${1:1.0}\"",
+      "$0"
+    ],
+    "description": "State the version a declaration was introduced"
+  },
+  "Deprecated annotation": {
+    "prefix": "deprecated",
+    "body": [
+      "@deprecated: \"${1:1.1}\", replacement: ${2:name}",
+      "$0"
+    ],
+    "description": "Deprecate a declaration and name its replacement"
+  }
+}

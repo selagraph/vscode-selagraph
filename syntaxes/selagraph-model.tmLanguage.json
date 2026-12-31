@@ -1,0 +1,294 @@
+{
+  "$schema": "https://raw.githubusercontent.com/martinring/tmlanguage/master/tmlanguage.json",
+  "name": "Selagraph Model",
+  "scopeName": "source.selagraph.model",
+  "fileTypes": [
+    "selm",
+    "lml"
+  ],
+  "patterns": [
+    {
+      "match": "^\\s*///.*$",
+      "name": "comment.line.documentation.selagraph.model"
+    },
+    {
+      "match": "//.*$",
+      "name": "comment.line.double-slash.selagraph.model"
+    },
+    {
+      "match": "^\\s*(@since|@deprecated)(\\s*)(:)",
+      "captures": {
+        "1": {
+          "name": "storage.type.annotation.selagraph.model"
+        },
+        "3": {
+          "name": "punctuation.separator.key-value.selagraph.model"
+        }
+      }
+    },
+    {
+      "match": "^\\s*(lml)\\b",
+      "captures": {
+        "1": {
+          "name": "keyword.other.declaration.selagraph.model"
+        }
+      }
+    },
+    {
+      "match": "^\\s*(namespace)(\\s+)([A-Za-z_][A-Za-z0-9_.-]*)",
+      "captures": {
+        "1": {
+          "name": "keyword.declaration.namespace.selagraph.model"
+        },
+        "3": {
+          "name": "entity.name.namespace.selagraph.model"
+        }
+      }
+    },
+    {
+      "match": "^\\s*(models|model)(\\s+)([A-Za-z_][A-Za-z0-9_.-]*)",
+      "captures": {
+        "1": {
+          "name": "keyword.declaration.model.selagraph.model"
+        },
+        "3": {
+          "name": "entity.name.namespace.selagraph.model"
+        }
+      }
+    },
+    {
+      "match": "^\\s*(class)(\\s+)([A-Za-z_][A-Za-z0-9_.-]*)(?:\\s*(<)(\\s*)([A-Za-z_][A-Za-z0-9_.-]*))?",
+      "captures": {
+        "1": {
+          "name": "keyword.declaration.class.selagraph.model"
+        },
+        "3": {
+          "name": "entity.name.type.class.selagraph.model"
+        },
+        "4": {
+          "name": "keyword.operator.inheritance.selagraph.model"
+        },
+        "6": {
+          "name": "entity.name.type.class.selagraph.model"
+        }
+      }
+    },
+    {
+      "match": "^\\s*(enum)(\\s+)([A-Za-z_][A-Za-z0-9_.-]*)",
+      "captures": {
+        "1": {
+          "name": "keyword.declaration.enum.selagraph.model"
+        },
+        "3": {
+          "name": "entity.name.type.enum.selagraph.model"
+        }
+      }
+    },
+    {
+      "match": "^\\s*(mapping)(\\s+)([A-Za-z_][A-Za-z0-9_.-]*)",
+      "captures": {
+        "1": {
+          "name": "keyword.declaration.mapping.selagraph.model"
+        },
+        "3": {
+          "name": "entity.name.type.mapping.selagraph.model"
+        }
+      }
+    },
+    {
+      "match": "^\\s*(profile)(\\s+)([A-Za-z_][A-Za-z0-9_.-]*)",
+      "captures": {
+        "1": {
+          "name": "keyword.declaration.profile.selagraph.model"
+        },
+        "3": {
+          "name": "entity.name.namespace.selagraph.model"
+        }
+      }
+    },
+    {
+      "match": "^\\s*(region)(\\s+)([A-Za-z_][A-Za-z0-9_.-]*)",
+      "captures": {
+        "1": {
+          "name": "keyword.declaration.region.selagraph.model"
+        },
+        "3": {
+          "name": "entity.name.label.selagraph.model"
+        }
+      }
+    },
+    {
+      "match": "^\\s*(projection|surface)(\\s+)([A-Za-z_][A-Za-z0-9_.-]*)",
+      "captures": {
+        "1": {
+          "name": "keyword.declaration.selagraph.model"
+        },
+        "3": {
+          "name": "entity.name.type.selagraph.model"
+        }
+      }
+    },
+    {
+      "match": "^\\s*(fn|template)(\\s+)([A-Za-z_][A-Za-z0-9_.-]*)",
+      "captures": {
+        "1": {
+          "name": "keyword.declaration.function.selagraph.model"
+        },
+        "3": {
+          "name": "entity.name.function.selagraph.model"
+        }
+      }
+    },
+    {
+      "match": "^\\s*(view)(\\s+)([A-Za-z_][A-Za-z0-9_.-]*)",
+      "captures": {
+        "1": {
+          "name": "keyword.declaration.view.selagraph.model"
+        },
+        "3": {
+          "name": "entity.name.type.selagraph.model"
+        }
+      }
+    },
+    {
+      "match": "^\\s*(attribute)(\\s+)([A-Za-z_][A-Za-z0-9_.-]*)(\\s*)(,)(\\s*)([A-Za-z_][A-Za-z0-9_.-]*)",
+      "captures": {
+        "1": {
+          "name": "keyword.declaration.attribute.selagraph.model"
+        },
+        "3": {
+          "name": "variable.other.property.selagraph.model"
+        },
+        "5": {
+          "name": "punctuation.separator.comma.selagraph.model"
+        },
+        "7": {
+          "name": "entity.name.type.selagraph.model"
+        }
+      }
+    },
+    {
+      "match": "^\\s*(map)(\\s+)([A-Za-z_][A-Za-z0-9_.-]*)(\\s+)(to)(\\s*)(:)(\\s*)([A-Za-z_][A-Za-z0-9_.-]*)",
+      "captures": {
+        "1": {
+          "name": "keyword.other.map.selagraph.model"
+        },
+        "3": {
+          "name": "variable.other.property.selagraph.model"
+        },
+        "5": {
+          "name": "keyword.other.to.selagraph.model"
+        },
+        "7": {
+          "name": "punctuation.separator.key-value.selagraph.model"
+        },
+        "9": {
+          "name": "variable.other.property.selagraph.model"
+        }
+      }
+    },
+    {
+      "match": "^\\s*(value|assert|config|meta)\\b",
+      "captures": {
+        "1": {
+          "name": "keyword.declaration.selagraph.model"
+        }
+      }
+    },
+    {
+      "match": "\\b(region)(\\s*)(\\()",
+      "captures": {
+        "1": {
+          "name": "entity.name.function.selagraph.model"
+        },
+        "3": {
+          "name": "punctuation.section.parens.begin.selagraph.model"
+        }
+      }
+    },
+    {
+      "match": "^\\s*(title|role|content|requires|allows|target|prefix|uri|iri|cardinality|default|pattern|classification|levels|replacement|version|parse|render|show|locale)(\\s*)(:)",
+      "captures": {
+        "1": {
+          "name": "keyword.other.selagraph.model"
+        },
+        "3": {
+          "name": "punctuation.separator.key-value.selagraph.model"
+        }
+      }
+    },
+    {
+      "match": "^\\s*([A-Za-z_][A-Za-z0-9_.-]*)(\\s*)(:)",
+      "captures": {
+        "1": {
+          "name": "variable.other.property.selagraph.model"
+        },
+        "3": {
+          "name": "punctuation.separator.key-value.selagraph.model"
+        }
+      }
+    },
+    {
+      "match": "\\b(replacement)(\\s*)(:)",
+      "captures": {
+        "1": {
+          "name": "keyword.other.selagraph.model"
+        },
+        "3": {
+          "name": "punctuation.separator.key-value.selagraph.model"
+        }
+      }
+    },
+    {
+      "match": "\\b(prefix|uri|iri|cardinality|default|pattern|role|content|requires|allows|target|parse|render|show|classification|levels|version|to|from|as|shorthand)\\b",
+      "name": "keyword.other.selagraph.model"
+    },
+    {
+      "match": "\"([^\"\\\\]|\\\\.)*\"",
+      "name": "string.quoted.double.selagraph.model"
+    },
+    {
+      "match": "\\b(true|false)\\b",
+      "name": "constant.language.boolean.selagraph.model"
+    },
+    {
+      "match": "\\bnil\\b",
+      "name": "constant.language.nil.selagraph.model"
+    },
+    {
+      "match": "\\b\\d+(?:\\.\\d+)?\\b",
+      "name": "constant.numeric.selagraph.model"
+    },
+    {
+      "match": "\\b(string|boolean|integer|number|date|quantity|content|any|uri)\\b",
+      "name": "support.type.builtin.selagraph.model"
+    },
+    {
+      "match": "\\b[A-Z][A-Za-z0-9_]*\\b",
+      "name": "entity.name.type.selagraph.model"
+    },
+    {
+      "match": "\\b([a-z_][A-Za-z0-9_.-]*)(\\s*)(\\()",
+      "captures": {
+        "1": {
+          "name": "entity.name.function.selagraph.model"
+        },
+        "3": {
+          "name": "punctuation.section.parens.begin.selagraph.model"
+        }
+      }
+    },
+    {
+      "match": "->|[=<>]",
+      "name": "keyword.operator.selagraph.model"
+    },
+    {
+      "match": "[.,:;]",
+      "name": "punctuation.separator.selagraph.model"
+    },
+    {
+      "match": "[\\[\\](){}]",
+      "name": "punctuation.section.selagraph.model"
+    }
+  ]
+}
