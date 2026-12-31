@@ -6,7 +6,15 @@ import {
   TransportKind,
 } from "vscode-languageclient/node";
 
-import { configuredEnginePath, serverArguments } from "./protocol";
+import {
+  DID_CHANGE_CONFIGURATION,
+  configurationNotification,
+  configuredEnginePath,
+  configuredLocale,
+  documentSelector,
+  initializationOptions,
+  serverArguments,
+} from "./protocol";
 
 let client: LanguageClient | undefined;
 let traceChannel: vscode.OutputChannel | undefined;
@@ -14,6 +22,12 @@ let traceChannel: vscode.OutputChannel | undefined;
 function enginePath(): string {
   return configuredEnginePath(
     vscode.workspace.getConfiguration("selagraph").get<string>("enginePath"),
+  );
+}
+
+function localeSetting(): string | undefined {
+  return configuredLocale(
+    vscode.workspace.getConfiguration("selagraph").get<string>("locale"),
   );
 }
 
@@ -27,15 +41,10 @@ function createClient(): LanguageClient {
   traceChannel ??= vscode.window.createOutputChannel("Selagraph LSP Trace");
 
   const clientOptions: LanguageClientOptions = {
-    documentSelector: [
-      { scheme: "file", language: "selagraph" },
-      { scheme: "untitled", language: "selagraph" },
-    ],
+    documentSelector: documentSelector(),
+    initializationOptions: initializationOptions(localeSetting()),
     outputChannelName: "Selagraph Language Server",
     traceOutputChannel: traceChannel,
-    synchronize: {
-      configurationSection: "selagraph",
-    },
   };
 
   return new LanguageClient(
@@ -68,6 +77,24 @@ async function stopClient(): Promise<void> {
   }
 }
 
+async function forwardLocale(): Promise<void> {
+  const current = client;
+  if (!current || !current.isRunning()) {
+    return;
+  }
+  try {
+    await current.sendNotification(
+      DID_CHANGE_CONFIGURATION,
+      configurationNotification(localeSetting()),
+    );
+  } catch (error) {
+    const message = error instanceof Error ? error.message : String(error);
+    void vscode.window.showErrorMessage(
+      `Selagraph locale setting could not be sent to the language server: ${message}`,
+    );
+  }
+}
+
 export async function activate(context: vscode.ExtensionContext): Promise<void> {
   context.subscriptions.push(
     vscode.commands.registerCommand("selagraph.restartServer", async () => {
@@ -80,6 +107,10 @@ export async function activate(context: vscode.ExtensionContext): Promise<void> 
       if (event.affectsConfiguration("selagraph.enginePath")) {
         await stopClient();
         await startClient();
+        return;
+      }
+      if (event.affectsConfiguration("selagraph.locale")) {
+        await forwardLocale();
       }
     }),
   );

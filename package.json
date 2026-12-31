@@ -1,7 +1,7 @@
 {
   "name": "selagraph",
   "displayName": "Selagraph",
-  "description": "Selagraph language support: syntax highlighting and the selagraph lsp language server",
+  "description": "Selagraph language support for .sel documents and .selm/.lml models: syntax highlighting, snippets, folding and the selagraph lsp language server",
   "version": "0.1.0",
   "publisher": "selagraph",
   "license": "MIT",
@@ -22,12 +22,16 @@
   ],
   "keywords": [
     "selagraph",
+    "selm",
+    "lml",
     "language-server",
     "lsp",
+    "snippets",
     "tree-sitter"
   ],
   "activationEvents": [
-    "onLanguage:selagraph"
+    "onLanguage:selagraph",
+    "onLanguage:selagraph-model"
   ],
   "main": "./out/extension.js",
   "contributes": {
@@ -42,6 +46,19 @@
           ".sel"
         ],
         "configuration": "./language-configuration.json"
+      },
+      {
+        "id": "selagraph-model",
+        "aliases": [
+          "Selagraph Model",
+          "Selagraph model",
+          "LML"
+        ],
+        "extensions": [
+          ".selm",
+          ".lml"
+        ],
+        "configuration": "./language-configuration-model.json"
       }
     ],
     "grammars": [
@@ -49,6 +66,21 @@
         "language": "selagraph",
         "scopeName": "source.selagraph",
         "path": "./syntaxes/selagraph.tmLanguage.json"
+      },
+      {
+        "language": "selagraph-model",
+        "scopeName": "source.selagraph.model",
+        "path": "./syntaxes/selagraph-model.tmLanguage.json"
+      }
+    ],
+    "snippets": [
+      {
+        "language": "selagraph",
+        "path": "./snippets/selagraph.json"
+      },
+      {
+        "language": "selagraph-model",
+        "path": "./snippets/selagraph.json"
       }
     ],
     "configuration": {
@@ -59,6 +91,12 @@
           "default": "selagraph",
           "scope": "machine-overridable",
           "description": "Path to the selagraph engine executable used to start `selagraph lsp`."
+        },
+        "selagraph.locale": {
+          "type": "string",
+          "default": "",
+          "scope": "window",
+          "description": "Locale tag for language-server diagnostics (for example en, ja, fr, or any BCP 47 tag). Leave empty to follow each document's own `locale`."
         },
         "selagraph.trace.server": {
           "type": "string",
