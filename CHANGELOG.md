@@ -2,10 +2,24 @@
 
 ## Unreleased
 
+- Verified against engine 0.0.21 (`TESTED_ENGINE_VERSION`): the five LSP
+  capabilities added in engine 0.0.21 (`referencesProvider`,
+  `semanticTokensProvider`, `inlayHintProvider`, `documentLinkProvider`,
+  `workspaceSymbolProvider`, selagraph/selagraph-rs#155) are advertised by
+  the current engine and described as such; the engine smoke test now creates
+  a temporary workspace with a model and exercises `textDocument/references`,
+  `textDocument/semanticTokens/full`, `textDocument/inlayHint`,
+  `textDocument/documentLink` and `workspace/symbol` end to end. CI and the
+  release workflow pin engine 0.0.21.
+- Release workflow: the publish job runs `npm ci` so the pinned `@vscode/vsce`
+  4.x and `ovsx` 1.5.x dev dependencies are used, and the VSIX content check
+  also covers `out/protocol.js`. README documents the owner-gated release
+  checklist (registry trusted publishing/tokens, version and changelog, tag,
+  local VSIX and smoke verification, post-publish checks).
 - Tagged release workflow (`.github/workflows/release.yml`): on a
   `v<version>` tag it verifies the tag against `package.json` and
   `CHANGELOG.md`, compiles, tests, packages the `.vsix` and checks its
-  contents, downloads the published `selagraph-cli-v0.0.19` engine release and
+  contents, downloads the published `selagraph-cli-v0.0.21` engine release and
   runs the engine smoke test (`tests/engine-smoke.mjs` — version validation,
   LSP `initialize`/`shutdown` handshake and capability validation), then
   publishes to the VS Code Marketplace (`vsce publish --oidc` trusted
@@ -14,7 +28,7 @@
 - Engine discovery and bootstrap: `src/engine.ts` discovers the engine from
   `selagraph.enginePath`, `PATH`, the cargo bin directory, `~/.local/bin` and
   workspace `target/release|debug` builds; validates `selagraph --version`
-  against the minimum supported engine 0.0.15 (tested with 0.0.19); reports
+  against the minimum supported engine 0.0.15 (tested with 0.0.21); reports
   the engine state in the status bar and the **Selagraph** output channel.
   New commands **Selagraph: Locate Engine Executable** (validates the chosen
   executable and writes `selagraph.enginePath`),

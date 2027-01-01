@@ -90,7 +90,7 @@
           "type": "string",
           "default": "selagraph",
           "scope": "machine-overridable",
-          "description": "Path to the selagraph engine executable used to start `selagraph lsp`. With the default `selagraph`, the extension searches PATH, the cargo bin directory (`~/.cargo/bin`), `~/.local/bin` and the workspace target directory. The engine version is validated (minimum 0.0.15)."
+          "description": "Path to the selagraph engine executable used to start `selagraph lsp`. With the default `selagraph`, the extension searches PATH, the cargo bin directory (`~/.cargo/bin`), `~/.local/bin` and the workspace target directory. The engine version is validated (minimum 0.0.15; tested with 0.0.21)."
         },
         "selagraph.locale": {
           "type": "string",

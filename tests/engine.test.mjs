@@ -209,7 +209,8 @@ test("isCommandAvailable reports whether a command runs", async () => {
   );
 });
 
-test("server capability descriptors cover the engine's baseline and optional LSP additions", () => {
+test("server capability descriptors cover the capabilities engine 0.0.21 advertises", () => {
+  assert.equal(engine.TESTED_ENGINE_VERSION, "0.0.21");
   const baseline = protocol.SERVER_CAPABILITIES.filter((entry) => entry.baseline);
   const optional = protocol.SERVER_CAPABILITIES.filter((entry) => !entry.baseline);
   assert.deepEqual(
@@ -224,11 +225,6 @@ test("server capability descriptors cover the engine's baseline and optional LSP
       "documentSymbolProvider",
       "renameProvider",
       "codeActionProvider",
-    ],
-  );
-  assert.deepEqual(
-    optional.map((entry) => entry.key),
-    [
       "referencesProvider",
       "semanticTokensProvider",
       "inlayHintProvider",
@@ -236,26 +232,49 @@ test("server capability descriptors cover the engine's baseline and optional LSP
       "workspaceSymbolProvider",
     ],
   );
-  for (const entry of optional) {
-    assert.match(entry.description, /selagraph\/selagraph-rs#155/);
+  assert.deepEqual(optional, []);
+  for (const key of [
+    "referencesProvider",
+    "semanticTokensProvider",
+    "inlayHintProvider",
+    "documentLinkProvider",
+    "workspaceSymbolProvider",
+  ]) {
+    const entry = protocol.SERVER_CAPABILITIES.find((descriptor) => descriptor.key === key);
+    assert.ok(entry, `capability ${key} is described`);
+    assert.match(entry.description, /0\.0\.21/);
+  }
+  for (const entry of protocol.SERVER_CAPABILITIES) {
+    assert.ok(entry.label.length > 0);
+    assert.ok(entry.description.length > 0);
   }
 });
 
-test("capability detection matches the published engine initialize result", () => {
+test("capability detection matches the engine 0.0.21 initialize result", () => {
   const published = {
     textDocumentSync: 1,
     documentFormattingProvider: true,
     documentRangeFormattingProvider: true,
     hoverProvider: true,
     definitionProvider: true,
+    referencesProvider: true,
     completionProvider: { triggerCharacters: [":", ".", "#"] },
     documentSymbolProvider: true,
+    workspaceSymbolProvider: true,
+    semanticTokensProvider: {
+      legend: {
+        tokenTypes: ["namespace", "type", "class", "property", "variable"],
+        tokenModifiers: ["declaration", "definition", "readonly"],
+      },
+      full: true,
+    },
+    inlayHintProvider: true,
+    documentLinkProvider: { resolveProvider: false },
     renameProvider: true,
     codeActionProvider: true,
   };
   const described = protocol.describeServerCapabilities(published);
-  assert.ok(described.filter((entry) => entry.baseline).every((entry) => entry.advertised));
-  assert.ok(described.filter((entry) => !entry.baseline).every((entry) => !entry.advertised));
+  assert.ok(described.every((entry) => entry.advertised));
   assert.deepEqual(protocol.advertisedCapabilityLabels(published), [
     "Diagnostics",
     "Formatting",
@@ -266,44 +285,50 @@ test("capability detection matches the published engine initialize result", () =
     "Document symbols",
     "Rename",
     "Code actions",
+    "References",
+    "Semantic tokens",
+    "Inlay hints",
+    "Document links",
+    "Workspace symbols",
   ]);
   const report = protocol.formatCapabilityReport(published);
   assert.match(report, /Advertised by the connected engine:/);
-  assert.match(report, /\[x\] Hover \(hoverProvider\)/);
-  assert.match(report, /\[ \] References \(referencesProvider\)/);
-  assert.match(report, /selagraph\/selagraph-rs#155/);
+  assert.match(report, /\[x\] References \(referencesProvider\)/);
+  assert.match(report, /\[x\] Semantic tokens \(semanticTokensProvider\)/);
+  assert.match(report, /\[x\] Inlay hints \(inlayHintProvider\)/);
+  assert.match(report, /\[x\] Document links \(documentLinkProvider\)/);
+  assert.match(report, /\[x\] Workspace symbols \(workspaceSymbolProvider\)/);
+  assert.ok(!report.includes("Not advertised by this engine"));
 });
 
-test("optional capabilities light up when an engine advertises them", () => {
-  const future = {
+test("capability detection handles an older engine that omits the new capabilities", () => {
+  const older = {
     textDocumentSync: 1,
+    documentFormattingProvider: true,
+    documentRangeFormattingProvider: true,
     hoverProvider: true,
-    referencesProvider: true,
-    semanticTokensProvider: { legend: { tokenTypes: [], tokenModifiers: [] } },
-    workspaceSymbolProvider: true,
+    definitionProvider: true,
+    completionProvider: { triggerCharacters: [":", ".", "#"] },
+    documentSymbolProvider: true,
+    renameProvider: true,
+    codeActionProvider: true,
   };
-  assert.equal(protocol.isCapabilityAdvertised(future, "referencesProvider"), true);
-  assert.equal(protocol.isCapabilityAdvertised(future, "semanticTokensProvider"), true);
-  assert.equal(protocol.isCapabilityAdvertised(future, "inlayHintProvider"), false);
-  assert.equal(protocol.isCapabilityAdvertised(future, "documentLinkProvider"), false);
-
-  const described = protocol.describeServerCapabilities(future);
+  const described = protocol.describeServerCapabilities(older);
   const advertised = described
     .filter((entry) => entry.advertised)
     .map((entry) => entry.key);
-  assert.ok(advertised.includes("referencesProvider"));
-  assert.ok(advertised.includes("semanticTokensProvider"));
-  assert.ok(advertised.includes("workspaceSymbolProvider"));
-  assert.ok(!advertised.includes("inlayHintProvider"));
+  assert.ok(!advertised.includes("referencesProvider"));
+  assert.ok(!advertised.includes("semanticTokensProvider"));
 
   assert.equal(protocol.isCapabilityAdvertised({ hoverProvider: false }, "hoverProvider"), false);
   assert.equal(protocol.isCapabilityAdvertised({ hoverProvider: null }, "hoverProvider"), false);
   assert.equal(protocol.isCapabilityAdvertised(undefined, "hoverProvider"), false);
   assert.equal(protocol.isCapabilityAdvertised({ textDocumentSync: 1 }, "textDocumentSync"), true);
 
-  const report = protocol.formatCapabilityReport(future);
-  assert.match(report, /\[x\] References \(referencesProvider\)/);
-  assert.match(report, /\[x\] Semantic tokens \(semanticTokensProvider\)/);
+  const report = protocol.formatCapabilityReport(older);
+  assert.match(report, /Advertised by the connected engine:/);
+  assert.match(report, /Not advertised by this engine/);
+  assert.match(report, /\[ \] References \(referencesProvider\)/);
   assert.match(report, /\[ \] Inlay hints \(inlayHintProvider\)/);
   assert.match(protocol.formatCapabilityReport(undefined), /not connected/);
 });

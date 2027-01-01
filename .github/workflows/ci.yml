@@ -26,7 +26,7 @@ jobs:
     name: Smoke test against the published engine release
     runs-on: ubuntu-latest
     env:
-      SELAGRAPH_ENGINE_VERSION: "0.0.19"
+      SELAGRAPH_ENGINE_VERSION: "0.0.21"
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4

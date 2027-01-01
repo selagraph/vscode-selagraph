@@ -50,7 +50,9 @@ test("the release workflow publishes on a version tag with OIDC or tokens", () =
   assert.match(workflow, /npm test/);
   assert.match(workflow, /@vscode\/vsce package/);
   assert.match(workflow, /unzip -l/);
+  assert.match(workflow, /extension\/out\/protocol\.js/);
   assert.match(workflow, /engine-smoke\.mjs --require/);
+  assert.match(workflow, /SELAGRAPH_ENGINE_VERSION: "0\.0\.21"/);
   assert.match(workflow, /selagraph-cli-v\$\{SELAGRAPH_ENGINE_VERSION\}/);
   assert.match(workflow, /selagraph-x86_64-unknown-linux-gnu\.tar\.gz/);
   assert.match(workflow, /@vscode\/vsce publish --oidc/);
@@ -59,6 +61,11 @@ test("the release workflow publishes on a version tag with OIDC or tokens", () =
   assert.match(workflow, /ovsx publish --pat "\$OVSX_PAT"/);
   assert.match(workflow, /VSCE_PAT: \$\{\{ secrets\.VSCE_PAT \}\}/);
   assert.match(workflow, /OVSX_PAT: \$\{\{ secrets\.OVSX_PAT \}\}/);
+  assert.match(
+    workflow,
+    /publish:[\s\S]*?npm ci[\s\S]*?vsce publish/,
+    "the publish job installs the pinned vsce/ovsx tooling before publishing",
+  );
   assert.ok(!workflow.includes("git push --tags"));
   assert.ok(!workflow.includes("npm version"));
 });
@@ -68,7 +75,30 @@ test("CI runs tests, packaging and the published-engine smoke test", () => {
   assert.match(workflow, /npm test/);
   assert.match(workflow, /@vscode\/vsce package/);
   assert.match(workflow, /engine-smoke\.mjs --require/);
+  assert.match(workflow, /SELAGRAPH_ENGINE_VERSION: "0\.0\.21"/);
   assert.match(workflow, /selagraph-cli-v\$\{SELAGRAPH_ENGINE_VERSION\}/);
+});
+
+test("the engine smoke test exercises the engine 0.0.21 LSP capabilities end to end", () => {
+  const smoke = readText("tests/engine-smoke.mjs");
+  for (const method of [
+    "textDocument/references",
+    "textDocument/semanticTokens/full",
+    "textDocument/inlayHint",
+    "textDocument/documentLink",
+    "workspace/symbol",
+  ]) {
+    assert.ok(smoke.includes(method), `engine-smoke.mjs requests ${method}`);
+  }
+  for (const probe of [
+    "models/m.lml",
+    "model import",
+    "Second Scope",
+    "includeDeclaration",
+    "tokenModifiers",
+  ]) {
+    assert.ok(smoke.includes(probe), `engine-smoke.mjs asserts ${probe}`);
+  }
 });
 
 test("README documents the real install channels and the engine bootstrap", () => {
@@ -82,7 +112,17 @@ test("README documents the real install channels and the engine bootstrap", () =
   assert.match(readme, /Selagraph: Locate Engine Executable/);
   assert.match(readme, /Selagraph: Install Engine \(cargo install selagraph-cli\)/);
   assert.match(readme, /minimum \*\*0\.0\.15\*\*/);
-  assert.match(readme, /0\.0\.19/);
+  assert.match(readme, /0\.0\.21/);
+  assert.ok(
+    !readme.includes("0.0.19"),
+    "stale engine 0.0.19 references are updated",
+  );
+  assert.match(readme, /textDocument\/references/);
+  assert.match(readme, /textDocument\/semanticTokens\/full/);
+  assert.match(readme, /textDocument\/inlayHint/);
+  assert.match(readme, /textDocument\/documentLink/);
+  assert.match(readme, /workspace\/symbol/);
+  assert.match(readme, /Owner release checklist/);
   assert.ok(
     !readme.includes("cargo install --path selagraph-cli --git"),
     "the invalid cargo install form is gone",
@@ -110,6 +150,8 @@ test("CHANGELOG records the release, engine bootstrap and capability changes", (
   assert.match(changelog, /release workflow/i);
   assert.match(changelog, /selagraph\.enginePath/);
   assert.match(changelog, /cargo install selagraph-cli/);
+  assert.match(changelog, /0\.0\.21/);
+  assert.match(changelog, /textDocument\/references/);
   assert.match(
     changelog,
     /references,\s+semantic tokens,\s+inlay hints,\s+document links and workspace symbols/,
