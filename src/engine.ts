@@ -25,8 +25,12 @@ export const RELEASES_URL = "https://github.com/selagraph/selagraph-rs/releases"
  */
 export const MIN_ENGINE_VERSION = "0.0.15";
 
-/** The engine release the extension was last verified against. */
-export const TESTED_ENGINE_VERSION = "0.0.19";
+/**
+ * The engine release the extension was last verified against: 0.0.21 adds
+ * references, semantic tokens, inlay hints, document links and workspace
+ * symbols to `selagraph lsp` (selagraph/selagraph-rs#155).
+ */
+export const TESTED_ENGINE_VERSION = "0.0.21";
 
 export type CandidateOrigin =
   | "configured"

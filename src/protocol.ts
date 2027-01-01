@@ -76,12 +76,14 @@ export function documentSelector(): Array<{ scheme: string; language: string }> 
 }
 
 /**
- * The language-server capabilities the extension knows about. The first
- * group is what the current engine advertises (`selagraph lsp` in
- * selagraph/selagraph-rs). The optional group is feature-detected from the
- * server's `initialize` result: the extension never claims a capability the
- * connected engine does not advertise, and enables it automatically when an
- * engine release adds it (tracked by selagraph/selagraph-rs#155).
+ * The language-server capabilities the extension knows about. Engine 0.0.21
+ * advertises all of them (`selagraph lsp` in selagraph/selagraph-rs). The
+ * extension is a standard LSP client: it never claims a capability the
+ * connected engine does not advertise, reads the capabilities from the
+ * server's `initialize` result and enables each feature automatically when an
+ * engine release adds it (references, semantic tokens, inlay hints, document
+ * links and workspace symbols were added in engine 0.0.21, tracked by
+ * selagraph/selagraph-rs#155).
  */
 export interface ServerCapabilityDescriptor {
   /** The key in the LSP `ServerCapabilities` object. */
@@ -159,36 +161,36 @@ export const SERVER_CAPABILITIES: ServerCapabilityDescriptor[] = [
     key: "referencesProvider",
     label: "References",
     description:
-      "Find all references (textDocument/references); engine issue selagraph/selagraph-rs#155. Advertised automatically when an engine release adds it.",
-    baseline: false,
+      "Find all references to identifiers, type values and templates in the document and in workspace documents (textDocument/references; engine 0.0.21).",
+    baseline: true,
   },
   {
     key: "semanticTokensProvider",
     label: "Semantic tokens",
     description:
-      "Semantic token highlighting (textDocument/semanticTokens); engine issue selagraph/selagraph-rs#155. Advertised automatically when an engine release adds it.",
-    baseline: false,
+      "Semantic token highlighting: namespaces, types, slots, variables, keywords, strings, numbers, comments and more under the engine's fixed legend (textDocument/semanticTokens/full; engine 0.0.21).",
+    baseline: true,
   },
   {
     key: "inlayHintProvider",
     label: "Inlay hints",
     description:
-      "Inlay hints (textDocument/inlayHint); engine issue selagraph/selagraph-rs#155. Advertised automatically when an engine release adds it.",
-    baseline: false,
+      "Inlay hints: the class of a type: declaration and the declared type of each typed slot (textDocument/inlayHint; engine 0.0.21).",
+    baseline: true,
   },
   {
     key: "documentLinkProvider",
     label: "Document links",
     description:
-      "Document links for model imports and go-to-import (textDocument/documentLink); engine issue selagraph/selagraph-rs#155. Advertised automatically when an engine release adds it.",
-    baseline: false,
+      "Document links for use ... from model imports and include paths (textDocument/documentLink; engine 0.0.21).",
+    baseline: true,
   },
   {
     key: "workspaceSymbolProvider",
     label: "Workspace symbols",
     description:
-      "Workspace symbol search (workspace/symbol); engine issue selagraph/selagraph-rs#155. Advertised automatically when an engine release adds it.",
-    baseline: false,
+      "Workspace symbol search over the sections, typed blocks, identifiers and templates of open documents and workspace roots (workspace/symbol; engine 0.0.21).",
+    baseline: true,
   },
 ];
 
@@ -263,7 +265,9 @@ export function formatCapabilityReport(
     lines.push(`  [x] ${entry.label} (${entry.key})`);
   }
   if (missingBaseline.length > 0) {
-    lines.push("Not advertised by this engine (expected by the extension):");
+    lines.push(
+      "Not advertised by this engine (advertised by the current engine 0.0.21; older engines omit capabilities added in a later release):",
+    );
     for (const entry of missingBaseline) {
       lines.push(`  [ ] ${entry.label} (${entry.key})`);
     }
@@ -271,7 +275,7 @@ export function formatCapabilityReport(
   const pending = optional.filter((entry) => !entry.advertised);
   if (optional.length > 0) {
     lines.push(
-      "Optional capabilities (feature-detected; enabled automatically when the engine advertises them, selagraph/selagraph-rs#155):",
+      "Optional capabilities (feature-detected; enabled automatically when the engine advertises them):",
     );
     for (const entry of optional) {
       lines.push(`  [${entry.advertised ? "x" : " "}] ${entry.label} (${entry.key})`);
