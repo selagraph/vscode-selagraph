@@ -6,3 +6,5 @@ node_modules/.cache/**
 *.vsix
 .gitignore
 tsconfig.json
+.github/**
+tools/**
