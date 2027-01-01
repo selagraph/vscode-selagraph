@@ -1,7 +1,7 @@
 {
   "name": "selagraph",
   "displayName": "Selagraph",
-  "description": "Selagraph language support for .sel documents and .selm/.lml models: syntax highlighting, snippets, folding and the selagraph lsp language server",
+  "description": "Selagraph language support for .sel documents and .selm/.lml models: syntax highlighting, snippets, folding, engine discovery/install and the selagraph lsp language server",
   "version": "0.1.0",
   "publisher": "selagraph",
   "license": "MIT",
@@ -90,7 +90,7 @@
           "type": "string",
           "default": "selagraph",
           "scope": "machine-overridable",
-          "description": "Path to the selagraph engine executable used to start `selagraph lsp`."
+          "description": "Path to the selagraph engine executable used to start `selagraph lsp`. With the default `selagraph`, the extension searches PATH, the cargo bin directory (`~/.cargo/bin`), `~/.local/bin` and the workspace target directory. The engine version is validated (minimum 0.0.15)."
         },
         "selagraph.locale": {
           "type": "string",
@@ -115,6 +115,22 @@
       {
         "command": "selagraph.restartServer",
         "title": "Selagraph: Restart Language Server"
+      },
+      {
+        "command": "selagraph.locateEngine",
+        "title": "Selagraph: Locate Engine Executable"
+      },
+      {
+        "command": "selagraph.installEngine",
+        "title": "Selagraph: Install Engine (cargo install selagraph-cli)"
+      },
+      {
+        "command": "selagraph.engineStatus",
+        "title": "Selagraph: Show Engine Status"
+      },
+      {
+        "command": "selagraph.showCapabilities",
+        "title": "Selagraph: Show Language Server Capabilities"
       }
     ]
   },
@@ -123,7 +139,9 @@
     "compile": "tsc -p ./",
     "watch": "tsc -watch -p ./",
     "test": "npm run compile && node --test tests/*.test.mjs",
-    "package": "vsce package"
+    "package": "vsce package",
+    "test:engine": "npm run compile && node tests/engine-smoke.mjs",
+    "smoke": "npm run compile && node tests/engine-smoke.mjs --require"
   },
   "dependencies": {
     "vscode-languageclient": "^9.0.1"
@@ -131,7 +149,8 @@
   "devDependencies": {
     "@types/node": "^20.11.0",
     "@types/vscode": "^1.85.0",
-    "@vscode/vsce": "^3.0.0",
-    "typescript": "^5.4.0"
+    "@vscode/vsce": "^4.1.1",
+    "typescript": "^5.4.0",
+    "ovsx": "^1.5.1"
   }
 }
